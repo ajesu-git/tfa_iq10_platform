@@ -125,6 +125,9 @@
 #define SHARED_IMEM_BASE ULL(0x14680000)
 #define SHARED_IMEM_SIZE 0x00001000
 
+/* TF-A reset reason shared through IMEM. */
+#define TFA_SHARED_RESET_REASON_ADDR (SHARED_IMEM_BASE + ULL(0x7A4))
+
 /* Shared-IMEM pointer slot for the BL31 ring-buffer console. */
 #define TFA_BL31_RING_LOG_BASE (SHARED_IMEM_BASE + ULL(0xCF0))
 

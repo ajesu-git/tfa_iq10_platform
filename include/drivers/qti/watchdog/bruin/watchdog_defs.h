@@ -1,16 +1,19 @@
+// SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright (c) 2026 Qualcomm Innovation Center, Inc. All rights reserved.
- *
- * SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #ifndef WATCHDOG_DEFS_H
 #define WATCHDOG_DEFS_H
 
-#include <lib/utils_def.h>
+#include "shikra_def.h"
 
 #define WDOG_BARK_INT_ID		(0x132)
-#define WDOG_NSEC_BITE_INT_ID		(0x21)
+#define WDOG_NSEC_BITE_INT_ID		PLAT_INT_ID_NON_SEC_WDOG_BITE
+#define WDOG_NSEC_RESET_DELAY_MS	500U
+#define WDOG_FATAL_RESET_DELAY_MS	6000U
+#define WDOG_FREQ_HZ			32768ULL
+#define WDOG_TICK_MASK			0xfffffU
 
 #define WDOG_REG_BASE			0x04407000
 #define WDOG_RESET_ADDR			(WDOG_REG_BASE + 0x0)

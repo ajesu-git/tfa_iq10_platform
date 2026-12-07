@@ -9,16 +9,8 @@
 
 #include <stdint.h>
 
-typedef enum {
-	QTI_WATCHDOG_CPU_HOTPLUG = 0U,
-	QTI_WATCHDOG_CPU_SUSPEND = 1U,
-	QTI_WATCHDOG_CPU_WAKEUP = 2U,
-} qti_watchdog_cpu_state_t;
+#ifdef QTI_WATCHDOG_ENABLED
 
-#if defined(QTI_WATCHDOG_ENABLE) && QTI_WATCHDOG_ENABLE
-
-/* Provide watchdog support to the PSCI framework */
-void qti_watchdog_set_target(qti_watchdog_cpu_state_t state);
 void qti_watchdog_start(uint32_t bark, uint32_t bite);
 void qti_watchdog_force_bite(uint32_t bite_ms);
 void qti_watchdog_stop(void);
@@ -26,11 +18,6 @@ void qti_watchdog_pet(void);
 int qti_watchdog_init(void);
 
 #else
-
-static inline void qti_watchdog_set_target(qti_watchdog_cpu_state_t state)
-{
-	(void)state;
-}
 
 static inline void qti_watchdog_start(uint32_t bark, uint32_t bite)
 {
@@ -52,6 +39,6 @@ static inline int qti_watchdog_init(void)
 	return 0;
 }
 
-#endif /* QTI_WATCHDOG_ENABLE */
+#endif /* QTI_WATCHDOG_ENABLED */
 
 #endif /* WATCHDOG_H */

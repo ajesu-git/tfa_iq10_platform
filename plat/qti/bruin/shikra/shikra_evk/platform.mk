@@ -9,6 +9,14 @@
 PLAT_PATH				:=	plat/qti
 CHIPSET					:=	shikra
 
+QTI_FATAL_ERROR_HANDLER := 1
+
+ifeq (${QTI_FATAL_ERROR_HANDLER},1)
+$(eval $(call add_define,QTI_FATAL_ERROR_HANDLER))
+BL31_SOURCES += $(PLAT_PATH)/common/src/qti_fatal_error_handler.c \
+		$(PLAT_PATH)/common/src/$(ARCH)/qti_unhandled_exception_asm.S
+endif
+
 # Turn On Separate code & data.
 SEPARATE_CODE_AND_RODATA		:=	1
 USE_COHERENT_MEM			:=	0
@@ -63,6 +71,7 @@ ENABLE_STACK_PROTECTOR := strong
 PLAT_INCLUDES		:=	-Iinclude/plat/common/					\
 				-I${PLAT_PATH}/bruin/${CHIPSET}/inc			\
 				-I${PLAT_PATH}/bruin/${CHIPSET}/${PLAT}/inc		\
+				-I${PLAT_PATH}/bruin/common/inc			\
 				-I${PLAT_PATH}/common/inc				\
 				-I${PLAT_PATH}/common/inc/$(ARCH)
 
@@ -81,10 +90,6 @@ PLAT_BL_COMMON_SOURCES	+=	common/desc_image_load.c				\
 				${XLAT_TABLES_LIB_SRCS}
 
 include drivers/arm/gic/v3/gicv3.mk
-QTI_WATCHDOG_ENABLE := 1
-QTI_WDOG_DEFS := bruin
-QTI_WDOG_VARIANT := apsslegacywdog
-QTI_WDOG_PLATFORM_SRC := $(PLAT_PATH)/hoya/common/src/qti_watchdog_platform.c
 
 BL31_SOURCES		+=	drivers/delay_timer/generic_delay_timer.c		\
 				drivers/delay_timer/delay_timer.c			\
@@ -154,15 +159,14 @@ include drivers/qti/accesscontrol/access_control.mk
 
 PLAT_INCLUDES   +=	-Iinclude/drivers/qti/sec_core/${CHIPSET}		\
 			-Iinclude/drivers/qti/accesscontrol			\
-			-Iinclude/drivers/qti/qtimer/bruin			\
 			-Iinclude/drivers/qti/watchdog/bruin
 
 BL31_SOURCES	+=	drivers/qti/sec_core/sec_core.c				\
 			drivers/qti/sec_core/${CHIPSET}/sec_core_cfg.c		\
 			$(PLAT_PATH)/common/src/qti_qtimer_platform.c	\
-			drivers/qti/qtimer/qtimer.c				\
 			$(PLAT_PATH)/bruin/${CHIPSET}/${PLAT}/src/plat_cpuss_config.c		\
 			$(PLAT_PATH)/bruin/common/bruin11_cpuss_init.c
 
+include drivers/qti/qtimer/qtimer.mk
 include drivers/qti/watchdog/watchdog.mk
 

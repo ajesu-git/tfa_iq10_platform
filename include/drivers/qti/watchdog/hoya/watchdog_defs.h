@@ -10,6 +10,8 @@
 #include <platform_def.h>
 
 #define WDOG_BARK_INT_ID		(0x204)
+#define WDOG_FREQ_HZ			32768ULL
+#define WDOG_TICK_MASK			0xfffffU
 
 #define WDOG_REG_BASE			(QTI_AOSS_BASE + 0x01230000)
 #define WDOG_RESET_ADDR			(WDOG_REG_BASE + 0x0)

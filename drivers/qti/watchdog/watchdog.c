@@ -9,6 +9,7 @@
 #include <drivers/qti/qtimer/qtimer.h>
 #include <drivers/qti/watchdog/watchdog.h>
 #include <drivers/qti/watchdog/watchdog_generic.h>
+#include <watchdog_defs.h>
 
 #define WDOG_BARK_TIME_MS	6000U
 #define WDOG_BITE_TIME_MS	22000U
@@ -17,13 +18,11 @@ uint64_t qti_watchdog_pet_ticks __section("tzfw_coherent_mem");
 
 static uint32_t ms_to_wdt_ticks(uint32_t ms)
 {
-	const struct qti_watchdog_caps *caps = qti_watchdog_get_caps();
 	uint64_t ticks;
 
-	ticks = (caps->frequency_hz * (uint64_t)ms) / 1000ULL;
-	if (ticks > caps->tick_mask) {
-		return caps->tick_mask;
-	}
+	ticks = (WDOG_FREQ_HZ * (uint64_t)ms) / 1000ULL;
+	if (ticks > WDOG_TICK_MASK)
+		return WDOG_TICK_MASK;
 
 	return (uint32_t)ticks;
 }
@@ -41,11 +40,10 @@ void qti_watchdog_start(uint32_t bark_ms, uint32_t bite_ms)
 
 void qti_watchdog_force_bite(uint32_t bite_ms)
 {
-	const struct qti_watchdog_caps *caps = qti_watchdog_get_caps();
 	uint32_t bark, bite;
 
 	bite = ms_to_wdt_ticks(MAX(bite_ms, 0x1U));
-	bite = MIN(bite, caps->tick_mask / 2U);
+	bite = MIN(bite, WDOG_TICK_MASK / 2U);
 	bite = MAX(bite, 0x1U);
 	bark = bite * 2U;
 

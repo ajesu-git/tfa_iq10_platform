@@ -18,3 +18,7 @@ void qti_smmu_init(void)
 		mmio_write_32(qti_smmu_cfg[i].addr, qti_smmu_cfg[i].value);
 	}
 }
+
+void qti_smmu_clocked_init(void)
+{
+}

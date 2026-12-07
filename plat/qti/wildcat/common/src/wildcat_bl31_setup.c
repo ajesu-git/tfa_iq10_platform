@@ -22,9 +22,21 @@ void plat_qti_bl31_setup_post(void)
 {
 }
 
-void __dead2 qti_panic(void)
+void __dead2 wildcat_panic(void)
 {
 	panic();
+}
+
+void __dead2 qti_panic(void)
+{
+	wildcat_panic();
+}
+
+void __dead2 qti_fatal_panic(void)
+{
+	for (;;) {
+		wfi();
+	}
 }
 
 

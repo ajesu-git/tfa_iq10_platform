@@ -25,9 +25,6 @@ USE_COHERENT_MEM		:=	1
 WARMBOOT_ENABLE_DCACHE_EARLY	:=	1
 HW_ASSISTED_COHERENCY		:=	0
 
-# Disable console crash reporting
-CRASH_REPORTING			:= 	0
-
 BRANCH_PROTECTION := 1
 
 ENABLE_FEATURE_PAUTH := 1
@@ -76,6 +73,12 @@ ENABLE_FEAT_SEL2 := 0
 QTI_HWTRACE_SUPPORT := 0
 
 QTI_SDI_BUILD := 1
+QTI_CPU_BOOT_SETUP := 1
+$(eval $(call add_define,QTI_SDI_BUILD))
+$(eval $(call add_define,QTI_CPU_BOOT_SETUP))
+
+QTI_FATAL_ERROR_HANDLER := 1
+$(eval $(call add_define,QTI_FATAL_ERROR_HANDLER))
 
 QTI_UART_CONSOLE := ${DEBUG}
 
@@ -124,7 +127,7 @@ QTI_BL31_SOURCES	:=	$(QTI_PLAT_PATH)/common/src/$(ARCH)/wildcat_helpers.S	\
 				$(PLAT_QTI_ROOT)/common/src/qti_ringbuf_console_helper.c	\
 				$(QTI_PLAT_PATH)/common/src/$(ARCH)/wildcat_pauth.c     \
 				$(QTI_COMMON_PATH)/src/pm_ps_hold.c			\
-				$(QTI_PLAT_PATH)/common/src/$(ARCH)/wildcat_unhandled_exception_asm.S \
+				$(QTI_COMMON_PATH)/src/$(ARCH)/qti_unhandled_exception_asm.S \
 				$(PLAT_QTI_ROOT)/common/src/qti_stack_protector.c	\
 				$(QTI_COMMON_PATH)/src/qti_bl31_setup.c		\
 				$(QTI_COMMON_PATH)/src/qti_common.c			\
@@ -160,8 +163,6 @@ PLAT_INCLUDES		+=	-I${QTI_COMMON_PATH}/inc/$(ARCH)
 include lib/xlat_tables_v2/xlat_tables.mk
 include drivers/qti/smem/smem.mk
 include drivers/qti/chipinfo/chipinfo.mk
-PLAT_INCLUDES += -Iinclude/drivers/qti/qtimer/${CHIPSET}
-
 QTI_USE_NCC_QTIMER	:=	1
 $(eval $(call add_define,QTI_USE_NCC_QTIMER))
 include drivers/qti/cpucp/cpucp.mk
@@ -257,15 +258,10 @@ BL31_SOURCES		+=	${QTI_BL31_SOURCES}				\
 XPU_VERSION		:= 4
 include drivers/qti/accesscontrol/access_control.mk
 BL31_SOURCES		+=	$(QTI_PLAT_PATH)/${CHIPSET}/src/plat_ac_cfg.c
-BL31_SOURCES += drivers/qti/qtimer/qtimer.c \
-			drivers/qti/qtimer/qtimer_ncc.c \
-			$(PLAT_QTI_ROOT)/common/src/qti_qtimer_platform.c
-
-
-QTI_WATCHDOG_ENABLE := 1
-QTI_WDOG_DEFS := nord
-QTI_WDOG_VARIANT ?= windowed
-QTI_WDOG_PLATFORM_SRC := $(QTI_PLAT_PATH)/common/src/qti_watchdog_platform.c
+include drivers/qti/qtimer/qtimer.mk
+BL31_SOURCES += drivers/qti/qtimer/qtimer_ncc.c \
+		$(PLAT_QTI_ROOT)/common/src/qti_qtimer_platform.c \
+		$(QTI_COMMON_PATH)/src/qti_fatal_error_handler.c
 
 include $(QTI_PLAT_PATH)/common/wildcat_common.mk
 

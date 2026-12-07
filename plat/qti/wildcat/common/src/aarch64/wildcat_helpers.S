@@ -16,9 +16,20 @@
 	.globl	plat_qti_core_pos_by_mpidr
 	.globl	plat_reset_handler
 	.globl	plat_panic_handler
-	.extern	qti_panic
-	.extern  sysdbg_reset_check
-	.extern  sysdbg_entry_handler
+	.extern	wildcat_panic
+
+#ifdef QTI_FATAL_ERROR_HANDLER
+	.extern	qti_fatal_el3_exception_handler
+#endif
+
+#if QTI_SDI_BUILD
+	.extern	sysdbg_reset_check
+	.extern	sysdbg_entry_handler
+#endif
+
+#if QTI_CPU_BOOT_SETUP
+	.extern	plat_qti_cpu_boot_setup
+#endif
 
 	/* --------------------------------------------------------------------
 	 *  unsigned int plat_qti_core_pos_by_mpidr(uint64_t mpidr)
@@ -59,7 +70,11 @@ endfunc plat_qti_core_pos_by_mpidr
 func plat_panic_handler
 	msr	spsel, #0
 	bl	plat_set_my_stack
-	no_ret	qti_panic
+#ifdef QTI_FATAL_ERROR_HANDLER
+	no_ret	qti_fatal_el3_exception_handler
+#else
+	no_ret	wildcat_panic
+#endif
 endfunc plat_panic_handler
 	/* -----------------------------------------------------
 	 *  unsigned int plat_my_core_pos(void)
@@ -80,13 +95,18 @@ func plat_reset_handler
 
 	str	x18, [sp, #-16]!
 
-	/* Invoke SDI flow if in pass-1 */
-	bl      sysdbg_reset_check
-	cmp     x0, #0
-	/* sysdbg_entry_handler does not return - enters debug mode */
-	bne     sysdbg_entry_handler
-	/* Execute CPUSS boot set up on every core. */
+#if QTI_SDI_BUILD
+	/* Invoke SDI flow if in pass-1. */
+	bl	sysdbg_reset_check
+	cmp	x0, #0
+	/* sysdbg_entry_handler does not return - enters debug mode. */
+	bne	sysdbg_entry_handler
+#endif
+
+#if QTI_CPU_BOOT_SETUP
+	/* Run the optional platform CPU setup after an ordinary reset. */
 	bl	plat_qti_cpu_boot_setup
+#endif
 
 	ldr	x30, [sp], #16
 	ret

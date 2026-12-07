@@ -13,7 +13,7 @@
 
 #define QTIMER_NBR_FRAMES		7
 
-/* kodiak is non-NCC: only the CP15/QTMR frame-2 secure interrupts exist. */
+/* Hoya targets use the CP15 and QTimer frame-2 secure interrupts. */
 #define TIMER_SEC_CP15_INT_ID		29
 #define TIMER_SEC_QTMR_INT_ID		42
 

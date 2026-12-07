@@ -12,6 +12,11 @@
 	.globl	plat_my_core_pos
 	.globl	plat_qti_core_pos_by_mpidr
 
+#if defined(IMAGE_BL31) && defined(QTI_FATAL_ERROR_HANDLER)
+	.globl	plat_panic_handler
+	.extern	qti_fatal_el3_exception_handler
+#endif
+
 	/* -----------------------------------------------------
 	 *  unsigned int plat_qti_core_pos_by_mpidr(uint64_t mpidr)
 	 *  Helper function to calculate the core position.
@@ -38,6 +43,18 @@ plat_qti_core_pos_by_mpidr_no_mt:
 	add	x0, x1, x0, LSR #6
 	ret
 endfunc plat_qti_core_pos_by_mpidr
+
+#if defined(IMAGE_BL31) && defined(QTI_FATAL_ERROR_HANDLER)
+	/* --------------------------------------------------------------------
+	 * void plat_panic_handler(void)
+	 * --------------------------------------------------------------------
+	 */
+func plat_panic_handler
+	msr	spsel, #0
+	bl	plat_set_my_stack
+	no_ret	qti_fatal_el3_exception_handler
+endfunc plat_panic_handler
+#endif /* IMAGE_BL31 && QTI_FATAL_ERROR_HANDLER */
 
 	/* -----------------------------------------------------
 	 *  unsigned int plat_my_core_pos(void)

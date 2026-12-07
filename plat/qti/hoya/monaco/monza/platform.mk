@@ -51,7 +51,6 @@ PLAT_INCLUDES		:=	-Iinclude/plat/common/					\
 				-I${PLAT_PATH}/common/inc/$(ARCH)			\
 				-I${PLAT_PATH}/hoya/qtiseclib/inc			\
 				-Iinclude/drivers/qti/sec_core/${CHIPSET}		\
-				-Iinclude/drivers/qti/qtimer/hoya			\
 				-Iinclude/drivers/qti/watchdog/hoya
 
 include lib/xlat_tables_v2/xlat_tables.mk
@@ -75,10 +74,6 @@ BL2_SOURCES		+=	drivers/io/io_fip.c					\
 				$(PLAT_PATH)/common/src/qti_io_storage.c
 
 include drivers/arm/gic/v3/gicv3.mk
-QTI_WATCHDOG_ENABLE := 1
-QTI_WDOG_DEFS := hoya
-QTI_WDOG_VARIANT := apsslegacywdog
-QTI_WDOG_PLATFORM_SRC := $(PLAT_PATH)/hoya/common/src/qti_watchdog_platform.c
 
 BL31_SOURCES		+=	drivers/delay_timer/generic_delay_timer.c		\
 				drivers/delay_timer/delay_timer.c			\
@@ -104,11 +99,11 @@ BL31_SOURCES		+=	drivers/delay_timer/generic_delay_timer.c		\
 				drivers/qti/accesscontrol/access_control_stub.c		\
 				drivers/qti/sec_core/sec_core.c				\
 				drivers/qti/sec_core/${CHIPSET}/sec_core_cfg.c		\
-				$(PLAT_PATH)/common/src/qti_qtimer_platform.c		\
-				drivers/qti/qtimer/qtimer.c
+				$(PLAT_PATH)/common/src/qti_qtimer_platform.c
 
 include drivers/qti/smem/smem.mk
 include drivers/qti/chipinfo/chipinfo.mk
+include drivers/qti/qtimer/qtimer.mk
 include drivers/qti/cmd_db/cmd_db.mk
 include drivers/qti/cpucp/cpucp.mk
 include drivers/qti/smmu/smmu.mk

@@ -139,8 +139,7 @@ QTISECLIB_PATH ?=
 
 # QTISECLIB drivers
 BL31_SOURCES	+=		drivers/qti/accesscontrol/access_control_qtiseclib.c \
-				drivers/qti/sec_core/sec_core_stub.c \
-				drivers/qti/qtimer/qtimer_stub.c
+				drivers/qti/sec_core/sec_core_stub.c
 
 ifeq ($(QTISECLIB_PATH),)
 # if No lib then use stub implementation for qtiseclib interface

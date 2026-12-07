@@ -38,6 +38,8 @@
 
 struct console_ringbuf *plat_qti_get_bl31_ringbuf(void);
 
+void __dead2 wildcat_panic(void);
+
 int qti_ns_va_to_pa(uintptr_t va, unsigned int client_mode,
 		    uintptr_t *pa_out);
 

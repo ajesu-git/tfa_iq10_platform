@@ -24,6 +24,9 @@
 #define BL31_SIZE			0x000C8000	/* 800KB */
 #define BL31_LIMIT			(BL31_BASE + BL31_SIZE)
 
+/* TF-A reset reason shared through IMEM. */
+#define TFA_SHARED_RESET_REASON_ADDR	ULL(0x0C11E7A4)
+
 #if SPMC_AT_EL3
 
 /*

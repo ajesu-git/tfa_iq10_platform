@@ -4,35 +4,37 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 
-QTI_WATCHDOG_ENABLE ?= 0
+$(eval $(call add_define,QTI_WATCHDOG_ENABLED))
 
-$(eval $(call add_define,QTI_WATCHDOG_ENABLE))
-
-ifeq ($(QTI_WATCHDOG_ENABLE),1)
-ifneq ($(strip $(QTI_WDOG_VARIANT)),)
-ifeq ($(strip $(QTI_WDOG_DEFS)),)
-$(error QTI_WDOG_DEFS must be set when QTI_WDOG_VARIANT is selected)
-endif
-ifeq ($(strip $(QTI_WDOG_PLATFORM_SRC)),)
-$(error QTI_WDOG_PLATFORM_SRC must be set when QTI_WDOG_VARIANT is selected)
+ifneq ($(filter nord,$(CHIPSET)),)
+QTI_WDOG_DEFS := nord
+QTI_WDOG_VARIANT := windowed
+QTI_WDOG_NSEC_BITE := 1
+else ifneq ($(filter shikra,$(CHIPSET)),)
+QTI_WDOG_DEFS := bruin
+QTI_WDOG_VARIANT := legacywdog
+QTI_WDOG_NSEC_BITE := 1
+else ifneq ($(filter kodiak lemans monaco,$(CHIPSET)),)
+QTI_WDOG_DEFS := hoya
+QTI_WDOG_VARIANT := legacywdog
+else
+$(error Unsupported watchdog chipset: $(CHIPSET))
 endif
 
 PLAT_INCLUDES += -Iinclude/drivers/qti/watchdog/$(QTI_WDOG_DEFS)
 
-ifeq ($(QTI_WDOG_VARIANT),apsslegacywdog)
-QTI_WDOG_VARIANT_SRC := drivers/qti/watchdog/apsslegacywdog/watchdog_ver.c
-else ifeq ($(QTI_WDOG_VARIANT),apsec)
-$(eval $(call add_define,WDOG_USE_APSEC))
-QTI_WDOG_VARIANT_SRC := drivers/qti/watchdog/apsswdog/watchdog_ver.c
+ifeq ($(QTI_WDOG_VARIANT),legacywdog)
+QTI_WDOG_VARIANT_SRC := drivers/qti/watchdog/legacywdog/watchdog_ver.c
 else ifeq ($(QTI_WDOG_VARIANT),windowed)
-QTI_WDOG_VARIANT_SRC := drivers/qti/watchdog/apsswdog/watchdog_ver_windowed.c
+QTI_WDOG_VARIANT_SRC := drivers/qti/watchdog/wdog/watchdog_ver_windowed.c
 else
 $(error Unsupported QTI_WDOG_VARIANT: $(QTI_WDOG_VARIANT))
 endif
 
+ifeq ($(QTI_WDOG_NSEC_BITE),1)
+$(eval $(call add_define,QTI_WDOG_NSEC_BITE))
+endif
+
 BL31_SOURCES += drivers/qti/watchdog/watchdog.c \
 			$(QTI_WDOG_VARIANT_SRC) \
-			plat/qti/common/src/qti_watchdog_common.c \
-			$(QTI_WDOG_PLATFORM_SRC)
-endif
-endif
+			drivers/qti/watchdog/watchdog_platform.c

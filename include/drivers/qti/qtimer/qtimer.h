@@ -9,8 +9,26 @@
 
 #include <stdint.h>
 
+#ifdef QTI_QTIMER_ENABLED
+
 uint64_t qti_qtimer_get_usec(void);
 uint64_t qti_qtimer_get_raw(void);
 int qti_qtimer_init(void);
+
+#else
+
+static inline uint64_t qti_qtimer_get_usec(void)
+{
+	return 0U;
+}
+
+static inline uint64_t qti_qtimer_get_raw(void)
+{
+	return 0U;
+}
+
+static inline void qti_qtimer_init(void) {}
+
+#endif /* QTI_QTIMER_ENABLED */
 
 #endif /* QTIMER_H */
